@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{# Finalizar compra (GET/POST /checkout). Responsable: Limberth Arce Orúe #}
+{% block title %}Finalizar compra{% endblock %}
+
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<div id="{{ name }}-error" class="invalid-feedback d-block"><span aria-hidden="true">✖</span> {{ errors[name] }}</div>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<h1 class="section-title">Finalizar compra</h1>
+
+<div class="row g-4">
+  <section class="col-12 col-lg-7" aria-labelledby="form-title">
+    <div class="form-card">
+      <h2 id="form-title" class="h5 mb-1">Datos de contacto y entrega</h2>
+      <p class="small text-body-secondary">Todos los campos son obligatorios. Usá datos ficticios.</p>
+
+      <form method="post" action="{{ url_for('orders.checkout') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+        <div class="mb-3">
+          <label for="name" class="form-label">Nombre completo</label>
+          <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="80" autocomplete="name" required
+                 class="form-control {{ 'is-invalid' if errors.name }}" {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+          {{ field_error('name') }}
+        </div>
+
+        <div class="row">
+          <div class="col-12 col-md-7 mb-3">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="120" autocomplete="email" required
+                   class="form-control {{ 'is-invalid' if errors.email }}" {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+            {{ field_error('email') }}
+          </div>
+          <div class="col-12 col-md-5 mb-3">
+            <label for="phone" class="form-label">Teléfono</label>
+            <input type="tel" id="phone" name="phone" value="{{ form.phone }}" maxlength="9" autocomplete="tel"
+                   placeholder="8888-8888" required aria-describedby="phone-help{{ ' phone-error' if errors.phone }}"
+                   class="form-control {{ 'is-invalid' if errors.phone }}" {% if errors.phone %}aria-invalid="true"{% endif %}>
+            <div id="phone-help" class="form-text">8 dígitos, con o sin guion.</div>
+            {{ field_error('phone') }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="address" class="form-label">Dirección de entrega</label>
+          <textarea id="address" name="address" rows="3" maxlength="200" autocomplete="street-address" required
+                    placeholder="Provincia, cantón, distrito y señas"
+                    class="form-control {{ 'is-invalid' if errors.address }}" {% if errors.address %}aria-invalid="true" aria-describedby="address-error"{% endif %}>{{ form.address }}</textarea>
+          {{ field_error('address') }}
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input {{ 'is-invalid' if errors.accept }}" type="checkbox" id="accept" name="accept" {{ 'checked' if accepted }}>
+          <label class="form-check-label" for="accept">
+            Entiendo que es una <strong>compra académica</strong>: el pedido se registra, pero no se realiza ningún pago.
+          </label>
+          {{ field_error('accept') }}
+        </div>
+
+        <button type="submit" class="btn btn-main btn-lg w-100" id="btn-confirm">Confirmar compra</button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="col-12 col-lg-5" aria-labelledby="summary-title">
+    <div class="order-summary">
+      <h2 id="summary-title" class="h5">Resumen del pedido</h2>
+      <ul class="list-unstyled mb-0">
+        {% for line in lines %}
+          <li class="d-flex justify-content-between gap-3 mb-2">
+            <span>{{ line.name }} <span class="text-body-secondary">× {{ line.quantity }}</span></span>
+            <span class="text-nowrap">{{ line.subtotal | colones }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <hr>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <span class="fw-semibold">Total</span>
+        <span class="price summary-total">{{ total | colones }}</span>
+      </div>
+      <p class="small text-body-secondary mt-2">El total se calcula en el servidor con los precios actuales.</p>
+      <a href="{{ url_for('cart.view') }}" class="small">Modificar carrito</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Evita el doble clic: el servidor igual lo impide con checkout_token
+  document.querySelector("form[action$='/checkout']").addEventListener("submit", () => {
+    const button = document.getElementById("btn-confirm");
+    button.disabled = true;
+    button.textContent = "Procesando…";
+  });
+</script>
+{% endblock %}

@@ -25,10 +25,11 @@
   <a class="visually-hidden-focusable skip-link" href="#main-content">Saltar al contenido</a>
 
   {% set endpoint = request.endpoint or '' %}
-  {% if g.user is none %}
+  {% set user = g.get('user') %}
+  {% if user is none %}
     {% set menu = [('catalog.home', 'Inicio'), ('catalog.catalog', 'Catálogo'), ('contact.contact', 'Contacto'),
                    ('auth.login', 'Ingresar'), ('auth.register', 'Registrarse')] %}
-  {% elif g.user.role == 'admin' %}
+  {% elif user.role == 'admin' %}
     {% set menu = [('catalog.home', 'Inicio'), ('catalog.catalog', 'Catálogo'), ('admin.dashboard', 'Panel administrativo')] %}
   {% else %}
     {% set menu = [('catalog.home', 'Inicio'), ('catalog.catalog', 'Catálogo'), ('contact.contact', 'Contacto'),
@@ -56,7 +57,7 @@
             {% endfor %}
           </ul>
           <div class="d-flex flex-wrap align-items-center gap-2">
-            {% if g.user and g.user.role == 'customer' %}
+            {% if user and user.role == 'customer' %}
               <a href="{{ url_for('cart.view') }}"
                  class="btn btn-outline-light position-relative {{ 'active' if endpoint.startswith('cart.') }}">
                 🛒 Carrito
@@ -66,8 +67,8 @@
                 <span class="visually-hidden">: {{ cart_count }} artículos</span>
               </a>
             {% endif %}
-            {% if g.user %}
-              <span class="small text-white-50 d-none d-lg-inline">Hola, {{ g.user.name.split(' ')[0] }}</span>
+            {% if user %}
+              <span class="small text-white-50 d-none d-lg-inline">Hola, {{ user.name.split(' ')[0] }}</span>
               <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>

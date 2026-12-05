@@ -65,12 +65,14 @@ def transaction():
     stock ya descontado.
     """
     db = get_db()
+    if db.in_transaction:          # cierra cualquier escritura pendiente antes de empezar
+        db.commit()
     db.execute("BEGIN IMMEDIATE")
     try:
         yield db
-        db.execute("COMMIT")
+        db.commit()
     except Exception:
-        db.execute("ROLLBACK")
+        db.rollback()
         raise
 
 

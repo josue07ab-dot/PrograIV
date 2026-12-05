@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{# Carrito persistente (GET /cart). Responsable: Limberth Arce Orúe #}
+{% block title %}Carrito{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Tu carrito</h1>
+
+{% if not lines %}
+  <div class="empty-state">
+    <p class="empty-state-icon" aria-hidden="true">🛒</p>
+    <h2 class="h4">Tu carrito está vacío</h2>
+    <p class="mb-4">Todavía no agregaste productos. Explorá el catálogo y encontrá el accesorio compatible con tu dispositivo.</p>
+    <a href="{{ url_for('catalog.catalog') }}" class="btn btn-main">Ir al catálogo</a>
+  </div>
+{% else %}
+<div class="row g-4">
+  <section class="col-12 col-lg-8" aria-labelledby="lines-title">
+    <h2 id="lines-title" class="visually-hidden">Productos en el carrito</h2>
+
+    {# Avance 2: cada línea se genera con un ciclo de Jinja2 desde SQLite #}
+    {% for line in lines %}
+    <article class="cart-line" aria-labelledby="line-name-{{ line.product_id }}">
+      <div class="row g-3 align-items-center">
+        <div class="col-auto">
+          <img src="{{ url_for('static', filename=line.image) }}" alt="{{ line.name }}" class="cart-thumb"
+               onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+        </div>
+
+        <div class="col">
+          <span class="brand-label">{{ line.brand }}</span>
+          <h3 class="h6 mb-1" id="line-name-{{ line.product_id }}">
+            <a href="{{ url_for('catalog.detail', product_id=line.product_id) }}" class="text-decoration-none">{{ line.name }}</a>
+          </h3>
+          <p class="small text-body-secondary mb-0">Precio unitario: {{ line.price | colones }}</p>
+          {% if line.problem %}
+            <p class="small text-danger fw-semibold mb-0 mt-1"><span aria-hidden="true">✖</span> {{ line.problem }}</p>
+          {% endif %}
+        </div>
+
+        <div class="col-12 col-sm-auto">
+          {# Cambiar cantidad: los botones − y + se calculan en el servidor #}
+          <form method="post" action="{{ url_for('cart.update') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="product_id" value="{{ line.product_id }}">
+            <label for="qty-{{ line.product_id }}" class="form-label small mb-1">Cantidad</label>
+            <div class="input-group input-group-sm qty-control">
+              <button type="submit" name="action" value="decrease" class="btn btn-outline-secondary"
+                      aria-label="Restar una unidad de {{ line.name }}" {{ 'disabled' if line.quantity <= 1 }}>−</button>
+              <input type="number" id="qty-{{ line.product_id }}" name="quantity" class="form-control"
+                     value="{{ line.quantity }}" min="1" max="{{ [line.stock, 1] | max }}" step="1" inputmode="numeric">
+              <button type="submit" name="action" value="increase" class="btn btn-outline-secondary"
+                      aria-label="Sumar una unidad de {{ line.name }}" {{ 'disabled' if line.quantity >= line.stock }}>+</button>
+            </div>
+            <button type="submit" name="action" value="set" class="btn btn-link btn-sm p-0 mt-1">Actualizar cantidad</button>
+          </form>
+        </div>
+
+        <div class="col-6 col-sm-auto text-sm-end">
+          <span class="small text-body-secondary d-block">Subtotal</span>
+          <span class="line-subtotal">{{ line.subtotal | colones }}</span>
+        </div>
+
+        <div class="col-6 col-sm-auto text-end">
+          <form method="post" action="{{ url_for('cart.remove') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="product_id" value="{{ line.product_id }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              Eliminar<span class="visually-hidden"> {{ line.name }}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+
+    <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
+      <a href="{{ url_for('catalog.catalog') }}" class="btn btn-outline-main">← Seguir comprando</a>
+      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#clear-modal">
+        Vaciar carrito
+      </button>
+    </div>
+  </section>
+
+  <aside class="col-12 col-lg-4" aria-labelledby="summary-title">
+    <div class="order-summary">
+      <h2 id="summary-title" class="h5">Resumen</h2>
+      <dl class="row mb-0">
+        <dt class="col-7 fw-normal">Artículos</dt>
+        <dd class="col-5 text-end">{{ items }}</dd>
+      </dl>
+      <hr>
+      <div class="d-flex justify-content-between align-items-baseline">
+        <span class="fw-semibold">Total</span>
+        <span class="price summary-total">{{ total | colones }}</span>
+      </div>
+      <p class="small text-body-secondary mt-2">Precios en colones. Compra académica: no se procesan pagos reales.</p>
+      {% if has_problems %}
+        <p class="small text-danger"><span aria-hidden="true">⚠</span> Corregí los productos marcados para poder finalizar la compra.</p>
+        <button type="button" class="btn btn-main w-100 btn-lg" disabled>Finalizar compra</button>
+      {% else %}
+        <a href="{{ url_for('orders.checkout') }}" class="btn btn-main w-100 btn-lg">Finalizar compra</a>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+{# Modal: confirmar vaciar el carrito #}
+<div class="modal fade" id="clear-modal" tabindex="-1" aria-labelledby="clear-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="clear-modal-title">¿Vaciar el carrito?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">Se quitarán todos los productos del carrito. Esta acción no se puede deshacer.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-main" data-bs-dismiss="modal">Cancelar</button>
+        <form method="post" action="{{ url_for('cart.clear') }}" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger">Sí, vaciar carrito</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

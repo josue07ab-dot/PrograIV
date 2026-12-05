@@ -28,15 +28,14 @@ def create_app(config_class=Config):
 
     os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
 
-    # ---------- Extensiones ----------
-    from . import db
+    # ---------- Base de datos, formatos y usuario en sesión ----------
+    from . import db, security, utils
     db.init_app(app)
-    csrf.init_app(app)  # todos los formularios POST necesitan {{ csrf_token() }}
-
-    # ---------- Formatos y usuario en sesión ----------
-    from . import security, utils
     utils.init_app(app)
-    security.init_app(app)
+    security.init_app(app)  # va ANTES de CSRF: las páginas de error ya conocen al usuario
+
+    # ---------- Protección CSRF ----------
+    csrf.init_app(app)      # todos los formularios POST necesitan {{ csrf_token() }}
 
     # ---------- Controladores (Blueprints) ----------
     from .controllers import (account_controller, admin_controller, auth_controller,

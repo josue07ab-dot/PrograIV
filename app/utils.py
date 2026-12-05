@@ -32,7 +32,13 @@ def availability(stock):
     return {"label": "Disponible", "css_class": "text-bg-success"}
 
 
+def order_number(order_id):
+    """12 -> "TA-000012" (número de pedido visible para el cliente)."""
+    return f"TA-{int(order_id):06d}"
+
+
 def init_app(app):
+    app.add_template_filter(order_number, "order_number")
     app.add_template_filter(format_colones, "colones")
     app.add_template_filter(availability, "availability")
 

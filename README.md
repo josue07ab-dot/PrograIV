@@ -123,10 +123,10 @@ PrograIV/
 | `/logout` | POST | Con sesión | Cerrar sesión | ✅ |
 | `/account` | GET | Cliente | Datos (Andrea) e historial de pedidos propios (Bianka) | 🚧 Andrea y Bianka |
 | `/account/name`, `/account/password` | POST | Cliente | Cambiar nombre y contraseña | 🚧 Andrea |
-| `/cart` | GET | Cliente | Ver carrito | 🚧 Limberth |
-| `/cart/add`, `/cart/update`, `/cart/remove` | POST | Cliente | Modificar carrito | 🚧 Limberth |
-| `/checkout` | GET, POST | Cliente | Finalizar compra | 🚧 Limberth |
-| `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido | 🚧 Limberth |
+| `/cart` | GET | Cliente | Ver carrito | ✅ |
+| `/cart/add`, `/cart/update`, `/cart/remove`, `/cart/clear` | POST | Cliente | Agregar, cambiar cantidad, eliminar y vaciar | ✅ |
+| `/checkout` | GET, POST | Cliente | Finalizar compra (transacción única) | ✅ |
+| `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido (404 si es de otro) | ✅ |
 | `/contact` | GET, POST | Público | Guardar mensaje de contacto | 🚧 Josué |
 | `/admin/...` | GET, POST | Administrador | Productos, pedidos y clientes | 🚧 Josué |
 

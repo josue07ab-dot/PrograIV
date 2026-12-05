@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{# Confirmación del pedido (GET /order/<id>/confirmation). Responsable: Limberth Arce Orúe #}
+{% block title %}Pedido {{ order.id | order_number }}{% endblock %}
+
+{% block content %}
+<div class="empty-state mb-4">
+  <p class="empty-state-icon" aria-hidden="true">✅</p>
+  <h1 class="h3">¡Gracias por tu compra!</h1>
+  <p class="mb-1">Número de pedido:</p>
+  <p class="order-number">{{ order.id | order_number }}</p>
+  <p class="mb-0">Registrado el {{ order.created_at }} · Estado: <strong>{{ status_label }}</strong></p>
+</div>
+
+<div class="row g-4">
+  <section class="col-12 col-lg-7" aria-labelledby="detail-title">
+    <h2 id="detail-title" class="h5">Detalle del pedido</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th scope="col">Producto</th><th scope="col" class="text-end">Precio</th>
+              <th scope="col" class="text-end">Cantidad</th><th scope="col" class="text-end">Subtotal</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td class="text-end text-nowrap">{{ item.unit_price | colones }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end text-nowrap">{{ item.subtotal | colones }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="3" class="text-end">Total</th>
+              <td class="text-end price text-nowrap">{{ order.total | colones }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <aside class="col-12 col-lg-5" aria-labelledby="delivery-title">
+    <div class="order-summary">
+      <h2 id="delivery-title" class="h5">Datos de entrega</h2>
+      <dl class="mb-0">
+        <dt>Nombre</dt><dd>{{ order.customer_name }}</dd>
+        <dt>Correo</dt><dd>{{ order.email }}</dd>
+        <dt>Teléfono</dt><dd>{{ order.phone }}</dd>
+        <dt>Dirección</dt><dd class="mb-0">{{ order.address }}</dd>
+      </dl>
+    </div>
+  </aside>
+</div>
+
+<p class="small text-body-secondary mt-3">Compra académica: no se procesó ningún pago.</p>
+<div class="d-flex flex-wrap gap-2">
+  <a href="{{ url_for('catalog.catalog') }}" class="btn btn-main">Seguir comprando</a>
+  <a href="{{ url_for('account.overview') }}" class="btn btn-outline-main">Ver mis pedidos</a>
+</div>
+{% endblock %}

@@ -1,133 +1,169 @@
 # TecnoAccesorios — Proyecto final Programación IV (Grupo 1)
 
 Tienda en línea de accesorios tecnológicos. Dato particular: **marca y compatibilidad**.
+Avance 2: aplicación web con **Flask**, plantillas **Jinja2** y base de datos **SQLite**, organizada con el patrón **Modelo-Vista-Controlador**.
 
 Integrantes: Limberth Arce Orúe · Josué Abarca Barahona · Bianka Martínez Gamboa · Andrea Córdoba Sevilla
 
-## Cómo ejecutarlo (Avance 1)
+> La versión del Avance 1 (HTML, CSS y JavaScript sin servidor) quedó guardada en la etiqueta de Git `avance1`.
 
-1. Descomprimir la carpeta `PrograIV` en cualquier ubicación
-   (por ejemplo `C:\Users\LAPTOP\PrograIV`).
-2. Abrir `index.html` con doble clic (Chrome o Edge). No necesita servidor ni base de datos.
-3. Opcional: en VS Code, clic derecho sobre `index.html` → *Open with Live Server*
-   para que la página se recargue sola al guardar cambios.
+---
 
-En el Avance 2 la tienda se ejecutará con Flask (`python run.py`).
+## 1. Requisitos
 
-## Convención del código
+- Python 3.11 o superior (`python --version`)
+- Git
+- Navegador Chrome o Edge
 
-- **Código en inglés**: nombres de archivos, carpetas, variables, funciones, clases CSS e `id`.
-- **Comentarios en español.**
-- **Textos que ve el cliente en español** (la tienda es para Costa Rica).
+## 2. Instalación desde cero
 
-## Estructura y responsables
+Los comandos se ejecutan en la terminal, dentro de la carpeta del proyecto.
 
-```
-ProyectoPrograIV/
-  index.html        Inicio                                  Josué
-  contact.html      Contacto                                Josué
-  catalog.html      Catálogo + búsqueda + filtro            Bianka
-  product.html      Detalle (?id=1 ... ?id=12)              Bianka
-  cart.html         Carrito                                 Limberth
-  checkout.html     Finalizar compra                        Limberth
-  register.html     Registro                                Andrea
-  login.html        Acceso                                  Andrea
-  account.html      Cuenta del cliente                      Andrea
-  admin.html        Panel administrativo                    Andrea
-  template.html     Punto de partida para páginas nuevas
+### Windows (PowerShell, por ejemplo la terminal de VS Code)
 
-  css/styles.css    Único CSS propio (cada quien en su sección)   Josué
-  js/layout.js      Menú, pie y selector de vista de demostración  Josué
-  js/home.js        Lógica del inicio                              Josué
-  js/contact.js     Lógica de contacto                             Josué
-  js/data.js        12 productos y 3 categorías (fuente única)     Bianka
-  js/catalog.js     Búsqueda y filtro                              Bianka
-  js/product.js     Ficha del producto                             Bianka
-  js/common.js      Funciones compartidas (carrito, colones...)    Limberth
-  js/cart.js        Carrito                                        Limberth
-  js/checkout.js    Finalizar compra                               Limberth
-  js/register.js, login.js, account.js, admin.js, form-helpers.js  Andrea
+```powershell
+# 1. Descargar el proyecto
+git clone https://github.com/josue07ab-dot/PrograIV.git
+cd PrograIV
 
-  img/products/     p01.jpg ... p12.jpg                            Bianka
-  img/categories/   audio.jpg, charging.jpg, peripherals.jpg       Josué
-  img/placeholder.svg  Se muestra si falta una imagen
+# 2. Crear y activar el entorno virtual
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+#    Si PowerShell no deja activarlo, ejecutar una sola vez:
+#    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+# 3. Instalar las dependencias
+pip install -r requirements.txt
+
+# 4. Configurar la clave de sesión
+copy .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
+#    Copiar el texto que aparece y pegarlo en .env después de SECRET_KEY=
+
+# 5. Crear la base de datos con los 12 productos
+python -m scripts.init_db
+
+# 6. Crear el administrador (pide la contraseña sin mostrarla, 15 a 128 caracteres)
+python -m scripts.create_admin --name "Administrador" --email admin@tecnoaccesorios.cr
+
+# 7. Iniciar la tienda
+python run.py
 ```
 
-## Reglas para todos
+Abrir **http://127.0.0.1:5000** en el navegador. Para detener el servidor: `Ctrl + C`.
 
-1. Cada página nueva se crea **copiando `template.html`**.
-2. **No copiar el menú** en cada página: lo dibuja `js/layout.js`.
-3. Productos siempre desde `PRODUCTS` o `findProduct(id)`. No escribir precios a mano.
-4. Precios siempre con `formatColones(monto)`.
-5. Carrito siempre con las funciones de `common.js`. En localStorage solo se guarda `{ id, quantity }`.
-6. Mensajes con `showAlert("messages", "danger" | "success" | "warning" | "info", "texto")`.
-7. **Nunca** guardar contraseñas en localStorage, sessionStorage ni en el código.
-8. Todo campo con su `<label for="...">` y un atributo `name` de la tabla de abajo.
-9. Un solo CSS (`css/styles.css`); cada quien escribe en la sección con su nombre.
-10. Probar cada página a 390, 820 y 1280 px (F12 → modo dispositivo).
+### Linux, macOS o WSL (Bash)
 
-## Funciones disponibles (js/common.js)
+```bash
+git clone https://github.com/josue07ab-dot/PrograIV.git && cd PrograIV
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env      # y pegar la clave generada en SECRET_KEY=
+python -c "import secrets; print(secrets.token_hex(32))"
+python -m scripts.init_db
+python -m scripts.create_admin --name "Administrador" --email admin@tecnoaccesorios.cr
+python run.py
+```
 
-| Función | Para qué |
-| --- | --- |
-| `formatColones(29900)` | Devuelve `"₡29 900"` |
-| `findProduct(id)` | Producto o `null` |
-| `getCategoryName("audio")` | Devuelve `"Audio"` |
-| `getAvailability(stock)` | `{ label, cssClass }` para un badge |
-| `escapeHTML(texto)` | Escapar texto antes de usar `innerHTML` |
-| `isValidQuantity(valor)` | `true` si es entero mayor o igual a 1 |
-| `getCart()` / `saveCart(cart)` | Leer / guardar el carrito |
-| `addToCart(id, cantidad)` | Valida, acumula repetidos y respeta existencias. Devuelve `{ ok, message }` |
-| `updateCartItem(id, cantidad)` | Cambia la cantidad de una línea. Devuelve `{ ok, message }` |
-| `removeFromCart(id)` / `clearCart()` | Eliminar una línea / vaciar |
-| `getCartLines()` | `[{ product, quantity, subtotal }]` |
-| `getCartTotal()` / `countCartItems()` | Total en colones / cantidad de artículos |
-| `getDemoRole()` / `setDemoRole(rol)` | `visitor`, `customer` o `admin` (solo visual) |
-| `showAlert(id, tipo, mensaje)` | Alerta Bootstrap con ícono y texto |
-| `productCardHTML(p)` | Tarjeta de producto reutilizable |
+### Cada vez que se vuelve a trabajar
 
-## Nombres de campos (atributo `name`)
+```powershell
+.venv\Scripts\Activate.ps1     # (Linux: source .venv/bin/activate)
+python run.py
+```
 
-| Formulario | Campos `name` | Obligatorios en el servidor (Avance 2) |
+Para **reiniciar la base** a su estado inicial: `python -m scripts.init_db` (borra todo, incluidos usuarios y pedidos) y volver a crear el administrador.
+
+## 3. Pruebas automáticas
+
+```powershell
+python -m pytest
+```
+
+Cada prueba usa una base temporal: nunca modifica `instance/tienda.sqlite3`.
+
+## 4. Estructura (MVC)
+
+```
+PrograIV/
+├── app/
+│   ├── __init__.py          creación de la aplicación, CSRF, Blueprints y páginas de error
+│   ├── db.py                conexión SQLite (claves foráneas activas) y transacciones
+│   ├── schema.sql           tablas, claves y restricciones
+│   ├── security.py          usuario en sesión, login_required y role_required
+│   ├── utils.py             filtros de Jinja2: colones y disponibilidad
+│   ├── models/              MODELO: consultas parametrizadas
+│   │   category.py  product.py  user.py  cart.py  order.py  contact.py
+│   ├── controllers/         CONTROLADOR: rutas (Blueprints)
+│   │   catalog_controller.py  auth_controller.py  account_controller.py
+│   │   cart_controller.py  order_controller.py  contact_controller.py  admin_controller.py
+│   ├── services/
+│   │   purchase_service.py  transacción de compra
+│   ├── templates/           VISTA: base.html, _messages.html y una carpeta por módulo
+│   └── static/              css/  js/  img/
+├── scripts/
+│   ├── init_db.py           crea la base y carga los datos
+│   ├── seed_data.py         12 productos y 3 categorías
+│   └── create_admin.py      crea el primer administrador
+├── tests/                   pruebas con pytest
+├── instance/                base de datos (NO se publica)
+├── config.py   run.py   requirements.txt   .env.example   .gitignore
+└── README.md
+```
+
+## 5. Rutas
+
+| Ruta | Método | Acceso | Finalidad | Estado |
+| --- | --- | --- | --- | --- |
+| `/` | GET | Público | Inicio | ✅ |
+| `/catalog?q=&category=` | GET | Público | Catálogo, búsqueda y filtro | ✅ |
+| `/product/<id>` | GET | Público | Detalle (404 si no existe o está inactivo) | ✅ |
+| `/register` | GET, POST | Visitante | Registro de clientes | 🚧 Andrea |
+| `/login` | GET, POST | Visitante | Acceso con bloqueo temporal | 🚧 Andrea |
+| `/logout` | POST | Con sesión | Cerrar sesión | ✅ |
+| `/account` | GET | Cliente | Datos (Andrea) e historial de pedidos propios (Bianka) | 🚧 Andrea y Bianka |
+| `/account/name`, `/account/password` | POST | Cliente | Cambiar nombre y contraseña | 🚧 Andrea |
+| `/cart` | GET | Cliente | Ver carrito | 🚧 Limberth |
+| `/cart/add`, `/cart/update`, `/cart/remove` | POST | Cliente | Modificar carrito | 🚧 Limberth |
+| `/checkout` | GET, POST | Cliente | Finalizar compra | 🚧 Limberth |
+| `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido | 🚧 Limberth |
+| `/contact` | GET, POST | Público | Guardar mensaje de contacto | 🚧 Josué |
+| `/admin/...` | GET, POST | Administrador | Productos, pedidos y clientes | 🚧 Josué |
+
+## 6. Reglas para todos
+
+1. **Código en inglés, comentarios en español**, textos de la tienda en español.
+2. **Modelo** (`models/`): solo SQL con parámetros `?`. Nunca concatenar texto del usuario.
+3. **Controlador** (`controllers/`): valida entradas, revisa permisos con `role_required` y llama al modelo. No escribe SQL.
+4. **Vista** (`templates/`): extiende `base.html`. No ejecuta SQL ni decide permisos. No usar `|safe` con datos de usuarios.
+5. Todo formulario POST lleva `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`.
+6. Después de un POST que guarda datos: `flash(...)` y `redirect(...)`.
+7. Usar como ejemplo `catalog_controller.py`, `models/product.py` y `templates/catalog/`.
+8. Nunca subir `.env`, `instance/` ni `tienda.sqlite3` (ya están en `.gitignore`).
+
+## 7. Trabajo con Git (ramas)
+
+```powershell
+git checkout main
+git pull origin main
+git checkout -b andrea-auth          # una rama por integrante y tarea
+# ... programar, probar con python -m pytest ...
+git add .
+git commit -m "Andrea: registro de clientes"
+git push origin andrea-auth
+```
+
+Luego crear un **Pull Request** en GitHub hacia `main`. Nadie sube directo a `main` hasta la integración del jueves 10 de diciembre.
+
+## 8. Configuración de sesión y seguridad
+
+| Configuración | Local (HTTP) | Publicado (HTTPS) |
 | --- | --- | --- |
-| Finalizar compra | `name`, `email`, `phone`, `address` | Todos |
-| Contacto | `name`, `email`, `subject`, `message` | Todos |
-| Registro | `name`, `email`, `password`, `password_confirm` | Todos (contraseña de 15 a 128 caracteres) |
-| Acceso | `email`, `password` | Todos |
-| Producto (admin) | `name`, `description`, `category_id`, `price`, `image`, `stock`, `brand`, `compatibility` | Todos menos `image` |
-| Búsqueda | `q`, `category` | Ninguno |
-| Carrito | `product_id`, `quantity` | Todos |
+| `SECRET_KEY` | En `.env`, nunca en el código | Igual |
+| Caducidad por inactividad | 30 minutos | 30 minutos |
+| Cookie `HttpOnly` / `SameSite` | Sí / `Lax` | Sí / `Lax` |
+| Cookie `Secure` | `SESSION_COOKIE_SECURE=0` | `SESSION_COOKIE_SECURE=1` |
+| Depuración | `FLASK_DEBUG=1` solo en desarrollo | `FLASK_DEBUG=0` |
+| Bloqueo de acceso | 5 intentos fallidos, 15 minutos (`.env`) | Igual |
 
-## Páginas → rutas de Flask (Avance 2)
-
-| Página actual | Ruta | Método | Plantilla Jinja2 |
-| --- | --- | --- | --- |
-| index.html | `/` | GET | `home.html` |
-| catalog.html | `/catalog?q=&category=` | GET | `catalog/list.html` |
-| product.html?id=N | `/product/<int:id>` | GET | `catalog/detail.html` |
-| cart.html | `/cart` | GET | `cart/cart.html` |
-| — | `/cart/add`, `/cart/update`, `/cart/remove` | POST | redirección a `/cart` |
-| checkout.html | `/checkout` | GET / POST | `orders/checkout.html` |
-| — | `/order/<int:id>/confirmation` | GET | `orders/confirmation.html` |
-| contact.html | `/contact` | GET / POST | `contact/contact.html` |
-| register.html | `/register` | GET / POST | `auth/register.html` |
-| login.html | `/login` | GET / POST | `auth/login.html` |
-| — | `/logout` | POST | redirección a `/` |
-| account.html | `/account` | GET / POST | `account/account.html` |
-| admin.html | `/admin/...` | GET / POST | `admin/*.html` |
-
-Fragmentos reutilizables previstos: `base.html` (lo que hoy hace `layout.js`), `catalog/_product_card.html`
-(lo que hoy hace `productCardHTML`), `cart/_cart_line.html` y `_messages.html` (alertas con `flash`).
-
-Listas que Jinja2 generará con `{% for %}`: categorías, destacados, catálogo, líneas del carrito,
-resumen del pedido, historial de pedidos y tablas del panel administrativo.
-
-
-## Implementación de Andrea — Avance 1
-
-- `register.html` y `js/register.js`: formulario accesible, validación del correo, contraseñas coincidentes y longitud de 15 a 128 caracteres.
-- `login.html` y `js/login.js`: acceso simulado con mensaje genérico de error; no se almacena la contraseña.
-- `account.html` y `js/account.js`: perfil de demostración, cambio de nombre temporal e historial ficticio de pedidos.
-- `admin.html` y `js/admin.js`: pestañas de productos, pedidos y clientes; edición/agregado temporal de productos y cambio del estado de clientes.
-- Los cambios de administración viven solo en memoria y se pierden al recargar. No hay autenticación ni permisos reales en esta versión estática; el selector de rol es exclusivamente para la demostración académica.
-- Para revisar el diseño adaptable, probar cada página a 390 px, 820 px y 1280 px desde las herramientas de desarrollador del navegador.
+Las contraseñas se guardan solo como hash **scrypt** (Werkzeug). No hay credenciales predeterminadas: el administrador se crea con `scripts/create_admin.py`.

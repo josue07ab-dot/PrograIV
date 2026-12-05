@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{# Página de inicio. Responsable: Josué Abarca Barahona #}
+{% block title %}Inicio{% endblock %}
+{% block main_class %}{% endblock %}
+{% block messages %}<div class="container pt-3">{{ super() }}</div>{% endblock %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-md-7">
+        <p class="text-uppercase small fw-semibold accent-text mb-2">Accesorios tecnológicos</p>
+        <h1 id="hero-title">Conectá, cargá y escuchá sin adivinar si es compatible</h1>
+        <p class="lead my-3">
+          En TecnoAccesorios cada producto indica su <strong>marca</strong> y con qué dispositivos
+          es <strong>compatible</strong>, para que comprés con seguridad.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('catalog.catalog') }}" class="btn btn-main btn-lg">Ver catálogo</a>
+          <a href="#featured" class="btn btn-outline-main btn-lg">Productos destacados</a>
+        </div>
+      </div>
+      <div class="col-12 col-md-5 text-center">
+        <span class="hero-icon" aria-hidden="true">🎧🔌</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="benefits-title">
+  <div class="container">
+    <h2 id="benefits-title" class="section-title">¿Por qué comprar con nosotros?</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      <div class="col"><div class="benefit">
+        <span class="benefit-icon" aria-hidden="true">✅</span>
+        <h3 class="h5 mt-2">Compatibilidad clara</h3>
+        <p class="mb-0">Cada ficha indica con qué teléfonos, computadoras o consolas funciona.</p>
+      </div></div>
+      <div class="col"><div class="benefit">
+        <span class="benefit-icon" aria-hidden="true">🏷️</span>
+        <h3 class="h5 mt-2">Marcas reconocidas</h3>
+        <p class="mb-0">Trabajamos con marcas de accesorios con garantía y respaldo.</p>
+      </div></div>
+      <div class="col"><div class="benefit">
+        <span class="benefit-icon" aria-hidden="true">💰</span>
+        <h3 class="h5 mt-2">Precios en colones</h3>
+        <p class="mb-0">Sin conversiones ni sorpresas: el total que ves es el total de tu pedido.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" aria-labelledby="categories-title">
+  <div class="container">
+    <h2 id="categories-title" class="section-title">Comprá por categoría</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      {% for category in categories %}
+        <div class="col">
+          <article class="card category-card h-100">
+            <img src="{{ url_for('static', filename=category.image) }}" class="card-img-top" alt="">
+            <div class="card-body">
+              <h3 class="h5 mb-1">
+                <a class="stretched-link" href="{{ url_for('catalog.catalog', category=category.slug) }}">{{ category.name }}</a>
+              </h3>
+              <p class="small text-body-secondary mb-0">{{ category.product_count }} productos</p>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="featured" class="section pt-0" aria-labelledby="featured-title">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+      <h2 id="featured-title" class="section-title">Productos destacados</h2>
+      <a href="{{ url_for('catalog.catalog') }}" class="mb-4">Ver todos los productos →</a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+      {% for product in featured %}{% include "catalog/_product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" aria-labelledby="faq-title">
+  <div class="container">
+    <h2 id="faq-title" class="section-title">Preguntas frecuentes</h2>
+    <div class="accordion" id="faq-accordion">
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1"
+                  aria-expanded="true" aria-controls="faq1">¿Cómo sé si un accesorio sirve para mi dispositivo?</button>
+        </h3>
+        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faq-accordion">
+          <div class="accordion-body">En el detalle de cada producto aparece el apartado <strong>Compatibilidad</strong> con los dispositivos y sistemas con los que funciona.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2"
+                  aria-expanded="false" aria-controls="faq2">¿Necesito una cuenta para comprar?</button>
+        </h3>
+        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
+          <div class="accordion-body">Sí. El catálogo es público, pero para agregar productos al carrito y comprar debés registrarte e iniciar sesión. Tu carrito se guarda y lo encontrás al volver a ingresar.</div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3"
+                  aria-expanded="false" aria-controls="faq3">¿Las compras son reales?</button>
+        </h3>
+        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faq-accordion">
+          <div class="accordion-body">Es un proyecto académico: el pedido se registra, pero no se procesan pagos ni envíos reales.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

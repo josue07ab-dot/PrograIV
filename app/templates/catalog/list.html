@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{# Catálogo con búsqueda y filtro (GET /catalog). Responsable: Bianka Martínez Gamboa #}
+{% block title %}Catálogo{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Catálogo</h1>
+
+<form method="get" action="{{ url_for('catalog.catalog') }}" id="search-form" class="row g-3 align-items-end mb-4" role="search">
+  <div class="col-12 col-md-5">
+    <label for="search-input" class="form-label">Buscar por nombre</label>
+    <input type="search" id="search-input" name="q" class="form-control" value="{{ query }}"
+           placeholder="Ej.: cargador, mouse, audífonos" maxlength="60" autocomplete="off">
+  </div>
+  <div class="col-12 col-sm-6 col-md-3">
+    <label for="category-filter" class="form-label">Categoría</label>
+    <select id="category-filter" name="category" class="form-select">
+      <option value="">Todas las categorías</option>
+      {% for category in categories %}
+        <option value="{{ category.slug }}" {{ 'selected' if selected_category and selected_category.slug == category.slug }}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-sm-3 col-md-2">
+    <button type="submit" class="btn btn-main w-100">Buscar</button>
+  </div>
+  <div class="col-6 col-sm-3 col-md-2">
+    <a href="{{ url_for('catalog.catalog') }}" class="btn btn-outline-main w-100">Limpiar</a>
+  </div>
+</form>
+
+<p class="text-body-secondary" aria-live="polite">
+  {% if products | length == 1 %}Se encontró 1 producto.{% else %}Se encontraron {{ products | length }} productos.{% endif %}
+</p>
+
+{% if not products %}
+  <div class="alert alert-warning" role="alert">
+    <span aria-hidden="true" class="me-1">⚠</span>
+    No hay productos que coincidan con “{{ query or 'la búsqueda' }}”{% if selected_category %} en {{ selected_category.name }}{% endif %}.
+    Probá con otra palabra o elegí “Todas las categorías”.
+  </div>
+{% endif %}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+  {% for product in products %}{% include "catalog/_product_card.html" %}{% endfor %}
+</div>
+
+<details class="image-credits mt-5">
+  <summary>Créditos de las imágenes</summary>
+  <ul class="small mt-2">
+    {% for credit in credits %}
+      <li>{{ credit.name }}: foto de <a href="{{ credit.source_url }}" target="_blank" rel="noopener noreferrer">{{ credit.author }}</a> en Unsplash (Licencia Unsplash){% if credit.illustrative %}, imagen ilustrativa{% endif %}.</li>
+    {% endfor %}
+  </ul>
+</details>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/catalog.js') }}"></script>
+{% endblock %}

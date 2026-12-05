@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# Página temporal "en construcción". Se elimina cuando la ruta esté lista. #}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="section-title">{{ title }}</h1>
+<div class="alert alert-warning" role="status">
+  <strong>🚧 En construcción.</strong> Responsable: {{ owner }}.
+  <p class="mt-2 mb-1">Debe incluir:</p>
+  <ul class="mb-0">
+    {% for task in tasks %}<li>{{ task }}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

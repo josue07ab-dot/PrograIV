@@ -1,0 +1,22 @@
+{#
+  Tarjeta de producto reutilizable (antes productCardHTML en common.js).
+  Uso:  {% for product in products %}{% include "catalog/_product_card.html" %}{% endfor %}
+  Jinja2 escapa automáticamente los textos: no usar |safe con datos de usuarios.
+#}
+{% set availability = product.stock | availability %}
+<div class="col">
+  <article class="card h-100 product-card">
+    <img src="{{ url_for('static', filename=product.image) }}" class="card-img-top" alt="{{ product.name }}"
+         loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+    <div class="card-body d-flex flex-column">
+      <span class="brand-label">{{ product.brand }}</span>
+      <h3 class="h6 card-title mt-1">{{ product.name }}</h3>
+      <p class="small text-body-secondary mb-2">{{ product.category_name }}</p>
+      <span class="badge {{ availability.css_class }} align-self-start mb-2">{{ availability.label }}</span>
+      <p class="price mt-auto mb-3">{{ product.price | colones }}</p>
+      <a href="{{ url_for('catalog.detail', product_id=product.id) }}" class="btn btn-main w-100">
+        Ver detalle<span class="visually-hidden"> de {{ product.name }}</span>
+      </a>
+    </div>
+  </article>
+</div>

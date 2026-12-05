@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Acceso denegado{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <p class="empty-state-icon" aria-hidden="true">⛔</p>
+  <h1 class="h3">Acceso denegado</h1>
+  <p>Tu cuenta no tiene permiso para ver esta página o realizar esta acción.</p>
+  <a href="{{ url_for('catalog.home') }}" class="btn btn-main">Ir al inicio</a>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{#
+  Mensajes del servidor (flash). En un controlador:
+      flash("Producto agregado al carrito.", "success")
+  Tipos: success | danger | warning | info
+  Llevan ícono y texto: el error no se comunica solo con color.
+#}
+{% set icons = {'success': '✔', 'danger': '✖', 'warning': '⚠', 'info': 'ℹ'} %}
+<div id="messages" aria-live="polite">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    {% set category = category if category in icons else 'info' %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+      <span aria-hidden="true" class="me-1">{{ icons[category] }}</span>{{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}No encontrado{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <p class="empty-state-icon" aria-hidden="true">🔍</p>
+  <h1 class="h3">No encontramos lo que buscás</h1>
+  <p>El producto o la página no existe o ya no está disponible.</p>
+  <a href="{{ url_for('catalog.catalog') }}" class="btn btn-main">Volver al catálogo</a>
+</div>
+{% endblock %}

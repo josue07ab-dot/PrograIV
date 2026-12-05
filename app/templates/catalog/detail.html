@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{# Detalle de producto (GET /product/<id>). Responsable: Bianka Martínez Gamboa #}
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+{% set availability = product.stock | availability %}
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('catalog.home') }}">Inicio</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('catalog.catalog') }}">Catálogo</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<article class="row g-4">
+  <div class="col-12 col-md-6">
+    {% set first = images[0] if images else none %}
+    <figure class="m-0" id="product-gallery">
+      <img id="detail-image" class="product-image"
+           src="{{ url_for('static', filename=first.path if first else product.image) }}"
+           alt="{{ product.name }}{% if images | length > 1 %} (foto 1 de {{ images | length }}){% endif %}"
+           onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/placeholder.svg') }}';">
+
+      {% if images | length > 1 %}
+        <div class="product-thumbs" role="group" aria-label="Fotos del producto">
+          {% for image in images %}
+            <button type="button" class="product-thumb {{ 'active' if loop.first }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                    aria-label="Ver foto {{ loop.index }} de {{ images | length }}"
+                    data-src="{{ url_for('static', filename=image.path) }}"
+                    data-alt="{{ product.name }} (foto {{ loop.index }} de {{ images | length }})"
+                    data-author="{{ image.author }}" data-url="{{ image.source_url }}">
+              <img src="{{ url_for('static', filename=image.path) }}" alt="">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if first %}
+        <figcaption class="image-credit" id="detail-image-credit" data-illustrative="{{ product.illustrative }}">
+          Foto: <a href="{{ first.source_url }}" target="_blank" rel="noopener noreferrer">{{ first.author }} en Unsplash</a> · Licencia Unsplash.{% if product.illustrative %} Imagen ilustrativa: el producto real puede variar.{% endif %}
+        </figcaption>
+      {% endif %}
+    </figure>
+  </div>
+
+  <div class="col-12 col-md-6">
+    <span class="brand-label">{{ product.brand }}</span>
+    <h1 class="h2 mt-1">{{ product.name }}</h1>
+    <p class="mb-2">
+      <a href="{{ url_for('catalog.catalog', category=product.category_slug) }}"
+         class="badge text-bg-light border text-decoration-none">{{ product.category_name }}</a>
+      <span class="badge ms-1 {{ availability.css_class }}">{{ availability.label }}</span>
+    </p>
+    <p class="price fs-2 my-3">{{ product.price | colones }}</p>
+    <p>{{ product.description }}</p>
+
+    {# DATO PARTICULAR DEL GRUPO 1: marca y compatibilidad #}
+    <dl class="spec-sheet">
+      <dt>Marca</dt><dd>{{ product.brand }}</dd>
+      <dt>Compatibilidad</dt><dd>{{ product.compatibility }}</dd>
+      <dt>Existencias</dt><dd>{{ product.stock ~ ' unidad(es)' if product.stock > 0 else 'Sin existencias' }}</dd>
+    </dl>
+
+    {# Agregar al carrito: SOLO clientes con sesión. El servidor vuelve a validar todo en POST /cart/add #}
+    {% if g.user is none %}
+      <div class="alert alert-info" role="note">
+        <span aria-hidden="true" class="me-1">ℹ</span>
+        Para agregar productos al carrito,
+        <a href="{{ url_for('auth.login', next=request.path) }}">iniciá sesión</a> o
+        <a href="{{ url_for('auth.register') }}">creá una cuenta</a>.
+      </div>
+    {% elif g.user.role == 'customer' %}
+      {% if product.stock > 0 %}
+        <form method="post" action="{{ url_for('cart.add') }}" class="row g-2 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="product_id" value="{{ product.id }}">
+          <div class="col-5 col-sm-4">
+            <label for="quantity" class="form-label">Cantidad</label>
+            <input type="number" id="quantity" name="quantity" class="form-control" value="1"
+                   min="1" max="{{ product.stock }}" step="1" required aria-describedby="quantity-help">
+          </div>
+          <div class="col-7 col-sm-8">
+            <button type="submit" class="btn btn-main w-100">Agregar al carrito</button>
+          </div>
+          <div id="quantity-help" class="form-text col-12">Podés agregar de 1 a {{ product.stock }} unidad(es).</div>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-main w-100" disabled>Agotado</button>
+        <p class="form-text">Este producto no tiene existencias por el momento.</p>
+      {% endif %}
+    {% else %}
+      <p class="text-body-secondary small">Las cuentas de administrador no realizan compras.</p>
+    {% endif %}
+
+    <a href="{{ url_for('catalog.catalog') }}" class="d-inline-block mt-3">← Seguir comprando</a>
+  </div>
+</article>
+
+{% if related %}
+<section class="mt-5" aria-labelledby="related-title">
+  <h2 id="related-title" class="section-title h4">También te puede interesar</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    {% for product in related %}{% include "catalog/_product_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/product-gallery.js') }}"></script>
+{% endblock %}

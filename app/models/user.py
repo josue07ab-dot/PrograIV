@@ -105,3 +105,46 @@ def set_active(user_id, active):
         (1 if active else 0, user_id),
     )
     db.commit()
+
+# ---------------------------------------------------------------------------
+# BLOQUEO TEMPORAL DE ACCESO
+# Los intentos fallidos se guardan en login_attempts (correo + IP).
+# attempted_at usa hora local en el esquema, por eso las consultas también.
+# ---------------------------------------------------------------------------
+def record_failed_attempt(email, ip):
+    """Registra un intento fallido de acceso para ese correo y esa IP."""
+    db = get_db()
+    db.execute(
+        "INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)",
+        (normalize_email(email), ip or "desconocida"),
+    )
+    db.commit()
+
+
+def count_recent_failures(email, ip, minutes):
+    """Cuenta los intentos fallidos de los últimos 'minutes' minutos y
+    devuelve el mayor entre los del correo y los de la IP, así el
+    bloqueo funciona por correo y por IP."""
+    window = f"-{int(minutes)} minutes"
+    row = get_db().execute(
+        """
+        SELECT
+          (SELECT COUNT(*) FROM login_attempts
+            WHERE email = ? AND attempted_at >= datetime('now', 'localtime', ?)),
+          (SELECT COUNT(*) FROM login_attempts
+            WHERE ip_address = ? AND attempted_at >= datetime('now', 'localtime', ?))
+        """,
+        (normalize_email(email), window, ip or "desconocida", window),
+    ).fetchone()
+    return max(row[0], row[1])
+
+
+def clear_failed_attempts(email):
+    """Borra los intentos fallidos de ese correo después de un acceso correcto.
+    No se borran los de la IP: así una cuenta propia no sirve para reiniciar
+    el contador de una IP que está probando contraseñas ajenas."""
+    db = get_db()
+    db.execute(
+        "DELETE FROM login_attempts WHERE email = ?", (normalize_email(email),)
+    )
+    db.commit()

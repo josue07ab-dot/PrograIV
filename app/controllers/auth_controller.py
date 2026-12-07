@@ -83,7 +83,7 @@ def login():
 
         # 1. ¿Está bloqueado por demasiados intentos?
         if user_model.count_recent_failures(email, ip, lock_minutes) >= max_attempts:
-            flash(f"Demasiados intentos fallidos. Intente de nuevo en {lock_minutes} minutos.", "error")
+            flash(f"Demasiados intentos fallidos. Intente de nuevo en {lock_minutes} minutos.", "danger")
             return render_template("auth/login.html", email=email, next_url=next_url), 429
 
         # 2. Verificar credenciales (mismo mensaje si no existe, está inactiva o falla la clave)
@@ -93,7 +93,7 @@ def login():
 
         if not valid:
             user_model.record_failed_attempt(email, ip)
-            flash("Correo o contraseña incorrectos.", "error")
+            flash("Correo o contraseña incorrectos.", "danger")
             return render_template("auth/login.html", email=email, next_url=next_url)
 
         # 3. Acceso correcto
@@ -105,8 +105,8 @@ def login():
         if next_url:
             return redirect(next_url)
         if user["role"] == "admin":
-            return redirect(url_for("admin.index"))      # CONFIRMAR nombre
-        return redirect(url_for("account.index"))        # CONFIRMAR nombre
+            return redirect(url_for("admin.dashboard"))      # CONFIRMAR nombre
+        return redirect(url_for("account.overview"))        # CONFIRMAR nombre
 
     return render_template("auth/login.html", email="", next_url=next_url)
 

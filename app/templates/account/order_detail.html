@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{# Detalle de un pedido propio (GET /account/orders/<id>). Responsable: Bianka Martínez Gamboa #}
+{% block title %}Pedido {{ order.id | order_number }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Ruta de navegación">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('catalog.home') }}">Inicio</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('account.overview') }}">Mi cuenta</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Pedido {{ order.id | order_number }}</li>
+  </ol>
+</nav>
+
+<h1 class="section-title">Pedido {{ order.id | order_number }}</h1>
+<p class="mb-4">
+  Registrado el {{ order.created_at }} ·
+  Estado: <span class="badge {{ status_badge }}">{{ status_label }}</span>
+</p>
+
+<div class="row g-4">
+  <section class="col-12 col-lg-7" aria-labelledby="items-title">
+    <h2 id="items-title" class="h5">Productos del pedido</h2>
+    {# Nombre y precio son los de la compra (order_items), aunque el catálogo haya cambiado después #}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th scope="col">Producto</th><th scope="col" class="text-end">Precio</th>
+              <th scope="col" class="text-end">Cantidad</th><th scope="col" class="text-end">Subtotal</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td class="text-end text-nowrap">{{ item.unit_price | colones }}</td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end text-nowrap">{{ item.subtotal | colones }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="3" class="text-end">Total</th>
+              <td class="text-end price text-nowrap">{{ order.total | colones }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <aside class="col-12 col-lg-5" aria-labelledby="delivery-title">
+    <div class="order-summary">
+      <h2 id="delivery-title" class="h5">Datos de entrega</h2>
+      <dl class="mb-0">
+        <dt>Nombre</dt><dd>{{ order.customer_name }}</dd>
+        <dt>Correo</dt><dd>{{ order.email }}</dd>
+        <dt>Teléfono</dt><dd>{{ order.phone }}</dd>
+        <dt>Dirección</dt><dd class="mb-0">{{ order.address }}</dd>
+      </dl>
+    </div>
+  </aside>
+</div>
+
+<p class="small text-body-secondary mt-3">Compra académica: no se procesó ningún pago.</p>
+<a href="{{ url_for('account.overview') }}" class="btn btn-outline-main">← Volver a Mi cuenta</a>
+{% endblock %}

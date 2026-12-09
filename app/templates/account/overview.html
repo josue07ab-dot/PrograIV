@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{# Mi cuenta (GET /account): datos del cliente e historial de SUS pedidos.
+   Responsable: Andrea Córdoba Sevilla (datos, nombre y contraseña) · Bianka Martínez Gamboa (historial) #}
+{% block title %}Mi cuenta{% endblock %}
+
+{% block content %}
+<h1 class="section-title">Mi cuenta</h1>
+
+<div class="row g-4">
+  <section class="col-12 col-lg-4" aria-labelledby="profile-title">
+    <div class="order-summary">
+      <h2 id="profile-title" class="h5">Mis datos</h2>
+      <dl class="mb-0">
+        <dt>Nombre</dt><dd>{{ g.user.name }}</dd>
+        <dt>Correo</dt><dd class="mb-0">{{ g.user.email }}</dd>
+      </dl>
+      {# ANDREA: aquí van los formularios de cambiar nombre (POST /account/name) y contraseña (POST /account/password) #}
+    </div>
+  </section>
+
+  <section class="col-12 col-lg-8" aria-labelledby="orders-title">
+    <h2 id="orders-title" class="h5">Mis pedidos</h2>
+    {% include "account/_orders.html" %}
+  </section>
+</div>
+{% endblock %}

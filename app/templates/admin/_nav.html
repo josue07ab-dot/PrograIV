@@ -1,0 +1,14 @@
+{# Submenú del panel administrativo. Uso: {% set section = 'products' %}{% include "admin/_nav.html" %} #}
+{% set links = [('admin.dashboard', 'dashboard', 'Resumen'), ('admin.products', 'products', 'Productos'),
+                ('admin.orders', 'orders', 'Pedidos'), ('admin.customers', 'customers', 'Clientes'),
+                ('admin.messages', 'messages', 'Mensajes')] %}
+<nav aria-label="Secciones del panel administrativo" class="mb-4">
+  <ul class="nav nav-pills gap-1">
+    {% for endpoint_name, key, text in links %}
+      <li class="nav-item">
+        <a class="nav-link {{ 'active' if section == key }}" {% if section == key %}aria-current="page"{% endif %}
+           href="{{ url_for(endpoint_name) }}">{{ text }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

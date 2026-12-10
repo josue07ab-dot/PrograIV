@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{# Clientes (GET /admin/customers). Nunca muestra contraseñas ni hashes. Responsable: Josué Abarca Barahona #}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Clientes</h1>
+  {% set section = 'customers' %}{% include "admin/_nav.html" %}
+
+  {% if customers %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Clientes registrados</caption>
+      <thead><tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Correo</th>
+        <th scope="col">Registro</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <th scope="row">{{ c.id }}</th>
+          <td>{{ c.name }}</td>
+          <td class="text-break">{{ c.email }}</td>
+          <td class="text-nowrap">{{ c.created_at }}</td>
+          <td>{% if c.active %}<span class="badge text-bg-success">✔ Activo</span>
+              {% else %}<span class="badge text-bg-secondary">⏸ Desactivado</span>{% endif %}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin.customer_toggle', user_id=c.id) }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="active" value="{{ 0 if c.active else 1 }}">
+              <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if c.active else 'btn-outline-success' }}">
+                {{ 'Desactivar' if c.active else 'Activar' }}<span class="visually-hidden"> a {{ c.name }}</span>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><p class="empty-state-icon" aria-hidden="true">👥</p><p>Todavía no hay clientes registrados.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

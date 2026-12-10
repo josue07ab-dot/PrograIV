@@ -40,3 +40,27 @@ def get_by_id(user_id):
 #   clear_failed_attempts(email, ip)
 #   list_customers()  y  set_active(user_id, active)   (los usa el panel admin)
 # ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# PANEL ADMINISTRATIVO (Josué)
+# Solo clientes: el administrador no se puede desactivar desde el panel.
+# Nunca se selecciona password_hash.
+# ---------------------------------------------------------------------------
+def list_customers():
+    """Todos los clientes con su estado (sin contraseña ni hash)."""
+    return get_db().execute(
+        "SELECT id, name, email, active, created_at FROM users "
+        "WHERE role = 'customer' ORDER BY id DESC"
+    ).fetchall()
+
+
+def set_active(user_id, active):
+    """Activa (1) o desactiva (0) a un CLIENTE. Devuelve False si no existe o no es cliente."""
+    db = get_db()
+    cur = db.execute(
+        "UPDATE users SET active = ? WHERE id = ? AND role = 'customer'",
+        (1 if active else 0, user_id),
+    )
+    db.commit()
+    return cur.rowcount == 1

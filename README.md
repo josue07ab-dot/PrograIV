@@ -127,8 +127,8 @@ PrograIV/
 | `/cart/add`, `/cart/update`, `/cart/remove`, `/cart/clear` | POST | Cliente | Agregar, cambiar cantidad, eliminar y vaciar | ✅ |
 | `/checkout` | GET, POST | Cliente | Finalizar compra (transacción única) | ✅ |
 | `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido (404 si es de otro) | ✅ |
-| `/contact` | GET, POST | Público | Guardar mensaje de contacto | 🚧 Josué |
-| `/admin/...` | GET, POST | Administrador | Productos, pedidos y clientes | 🚧 Josué |
+| `/contact` | GET, POST | Público | Guardar mensaje de contacto | ✅ Josué |
+| `/admin/...` | GET, POST | Administrador | Productos, pedidos, clientes y mensajes | ✅ Josué |
 
 ## 6. Reglas para todos
 

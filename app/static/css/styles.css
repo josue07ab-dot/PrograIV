@@ -402,3 +402,6 @@ textarea:focus-visible,
      outline-offset: 2px;
      box-shadow: none;
    }
+
+/* ---------- Contacto y panel administrativo (Josué Abarca) ---------- */
+.pre-line { white-space: pre-line; }   /* respeta los saltos de línea de un mensaje sin usar |safe */

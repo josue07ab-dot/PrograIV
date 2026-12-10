@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# Mensajes de contacto (GET /admin/messages). Responsable: Josué Abarca Barahona #}
+{% block title %}Mensajes de contacto{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Mensajes de contacto</h1>
+  {% set section = 'messages' %}{% include "admin/_nav.html" %}
+
+  {% for m in messages %}
+    <article class="form-card mb-3">
+      <h2 class="h6 mb-1">{{ m.subject }}</h2>
+      <p class="small text-body-secondary mb-2">{{ m.name }} · {{ m.email }} · {{ m.created_at }}</p>
+      <p class="mb-0 text-break pre-line">{{ m.message }}</p>
+    </article>
+  {% else %}
+    <div class="empty-state"><p class="empty-state-icon" aria-hidden="true">✉️</p><p>No hay mensajes todavía.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

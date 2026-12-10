@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{# Contacto (GET/POST /contact). Responsable: Josué Abarca Barahona #}
+{% block title %}Contacto{% endblock %}
+
+{% macro field_error(name) -%}
+  {% if errors.get(name) %}<div id="{{ name }}-error" class="invalid-feedback d-block"><span aria-hidden="true">✖</span> {{ errors[name] }}</div>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<h1 class="section-title">Contacto</h1>
+
+<div class="row">
+  <section class="col-12 col-lg-8 col-xl-7" aria-labelledby="form-title">
+    <div class="form-card">
+      <h2 id="form-title" class="h5 mb-1">Escribinos</h2>
+      <p class="small text-body-secondary">Todos los campos son obligatorios.</p>
+
+      <form method="post" action="{{ url_for('contact.contact') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="row">
+          <div class="col-12 col-md-6 mb-3">
+            <label for="name" class="form-label">Nombre</label>
+            <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="80" autocomplete="name" required
+                   class="form-control {{ 'is-invalid' if errors.name }}" {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %}>
+            {{ field_error('name') }}
+          </div>
+          <div class="col-12 col-md-6 mb-3">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="120" autocomplete="email" required
+                   class="form-control {{ 'is-invalid' if errors.email }}" {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+            {{ field_error('email') }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="subject" class="form-label">Asunto</label>
+          <input type="text" id="subject" name="subject" value="{{ form.subject }}" maxlength="120" required
+                 class="form-control {{ 'is-invalid' if errors.subject }}" {% if errors.subject %}aria-invalid="true" aria-describedby="subject-error"{% endif %}>
+          {{ field_error('subject') }}
+        </div>
+
+        <div class="mb-4">
+          <label for="message" class="form-label">Mensaje</label>
+          <textarea id="message" name="message" rows="6" maxlength="2000" required
+                    aria-describedby="message-help{{ ' message-error' if errors.message }}"
+                    class="form-control {{ 'is-invalid' if errors.message }}" {% if errors.message %}aria-invalid="true"{% endif %}>{{ form.message }}</textarea>
+          <div id="message-help" class="form-text">De 10 a 2000 caracteres.</div>
+          {{ field_error('message') }}
+        </div>
+
+        <button type="submit" class="btn btn-main btn-lg w-100">Enviar mensaje</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

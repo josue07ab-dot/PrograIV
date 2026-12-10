@@ -90,21 +90,8 @@ def update_password(user_id, new_password):
     db.commit()
 
 
-def list_customers():
-    """Clientes sin hash, para el panel administrativo (Josué)."""
-    return get_db().execute(
-        f"SELECT {_PUBLIC_COLUMNS} FROM users WHERE role = 'customer' ORDER BY id"
-    ).fetchall()
 
 
-def set_active(user_id, active):
-    """Activa (1) o desactiva (0) a un cliente. Nunca se borran cuentas."""
-    db = get_db()
-    db.execute(
-        "UPDATE users SET active = ? WHERE id = ? AND role = 'customer'",
-        (1 if active else 0, user_id),
-    )
-    db.commit()
 
 # ---------------------------------------------------------------------------
 # BLOQUEO TEMPORAL DE ACCESO
@@ -148,3 +135,27 @@ def clear_failed_attempts(email):
         "DELETE FROM login_attempts WHERE email = ?", (normalize_email(email),)
     )
     db.commit()
+
+
+# ---------------------------------------------------------------------------
+# PANEL ADMINISTRATIVO (Josué)
+# Solo clientes: el administrador no se puede desactivar desde el panel.
+# Nunca se selecciona password_hash.
+# ---------------------------------------------------------------------------
+def list_customers():
+    """Todos los clientes con su estado (sin contraseña ni hash)."""
+    return get_db().execute(
+        "SELECT id, name, email, active, created_at FROM users "
+        "WHERE role = 'customer' ORDER BY id DESC"
+    ).fetchall()
+
+
+def set_active(user_id, active):
+    """Activa (1) o desactiva (0) a un CLIENTE. Devuelve False si no existe o no es cliente."""
+    db = get_db()
+    cur = db.execute(
+        "UPDATE users SET active = ? WHERE id = ? AND role = 'customer'",
+        (1 if active else 0, user_id),
+    )
+    db.commit()
+    return cur.rowcount == 1

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{# Inventario (GET /admin/products). Responsable: Josué Abarca Barahona #}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Productos</h1>
+  {% set section = 'products' %}{% include "admin/_nav.html" %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="mb-0 text-body-secondary">{{ products | length }} producto(s), activos e inactivos.</p>
+    <a href="{{ url_for('admin.product_new') }}" class="btn btn-main">Nuevo producto</a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Inventario de productos</caption>
+      <thead>
+        <tr><th scope="col">ID</th><th scope="col">Producto</th><th scope="col">Categoría</th>
+            <th scope="col" class="text-end">Precio</th><th scope="col" class="text-end">Existencias</th>
+            <th scope="col">Estado</th><th scope="col">Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <th scope="row">{{ p.id }}</th>
+          <td>{{ p.name }}<div class="small text-body-secondary">{{ p.brand }}</div></td>
+          <td>{{ p.category_name }}</td>
+          <td class="text-end text-nowrap">{{ p.price | colones }}</td>
+          <td class="text-end">{{ p.stock }}</td>
+          <td>{% if p.active %}<span class="badge text-bg-success">✔ Activo</span>
+              {% else %}<span class="badge text-bg-secondary">⏸ Inactivo</span>{% endif %}</td>
+          <td class="text-nowrap">
+            <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+            <form method="post" action="{{ url_for('admin.product_toggle', product_id=p.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="active" value="{{ 0 if p.active else 1 }}">
+              <button type="submit" class="btn btn-sm {{ 'btn-outline-danger' if p.active else 'btn-outline-success' }}">
+                {{ 'Desactivar' if p.active else 'Activar' }}<span class="visually-hidden"> {{ p.name }}</span>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

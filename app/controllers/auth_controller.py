@@ -105,8 +105,8 @@ def login():
         if next_url:
             return redirect(next_url)
         if user["role"] == "admin":
-            return redirect(url_for("admin.dashboard"))      # CONFIRMAR nombre
-        return redirect(url_for("account.overview"))        # CONFIRMAR nombre
+            return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("account.overview"))
 
     return render_template("auth/login.html", email="", next_url=next_url)
 

@@ -80,7 +80,7 @@ Para **reiniciar la base** a su estado inicial: `python -m scripts.init_db` (bor
 python -m pytest
 ```
 
-Cada prueba usa una base temporal: nunca modifica `instance/tienda.sqlite3`.
+Resultado esperado: **149 passed**. Cada prueba usa una base temporal: nunca modifica `instance/tienda.sqlite3`.
 
 ## 4. Estructura (MVC)
 
@@ -113,22 +113,41 @@ PrograIV/
 
 ## 5. Rutas
 
-| Ruta | Método | Acceso | Finalidad | Estado |
-| --- | --- | --- | --- | --- |
-| `/` | GET | Público | Inicio | ✅ |
-| `/catalog?q=&category=` | GET | Público | Catálogo, búsqueda y filtro | ✅ |
-| `/product/<id>` | GET | Público | Detalle (404 si no existe o está inactivo) | ✅ |
-| `/register` | GET, POST | Visitante | Registro de clientes | 🚧 Andrea |
-| `/login` | GET, POST | Visitante | Acceso con bloqueo temporal | 🚧 Andrea |
-| `/logout` | POST | Con sesión | Cerrar sesión | ✅ |
-| `/account` | GET | Cliente | Datos (Andrea) e historial de pedidos propios (Bianka) | 🚧 Andrea y Bianka |
-| `/account/name`, `/account/password` | POST | Cliente | Cambiar nombre y contraseña | 🚧 Andrea |
-| `/cart` | GET | Cliente | Ver carrito | ✅ |
-| `/cart/add`, `/cart/update`, `/cart/remove`, `/cart/clear` | POST | Cliente | Agregar, cambiar cantidad, eliminar y vaciar | ✅ |
-| `/checkout` | GET, POST | Cliente | Finalizar compra (transacción única) | ✅ |
-| `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido (404 si es de otro) | ✅ |
-| `/contact` | GET, POST | Público | Guardar mensaje de contacto | ✅ Josué |
-| `/admin/...` | GET, POST | Administrador | Productos, pedidos, clientes y mensajes | ✅ Josué |
+Las rutas que solo consultan usan GET; las que cambian datos usan POST con token CSRF.
+
+| Ruta | Método | Acceso | Finalidad |
+| --- | --- | --- | --- |
+| `/` | GET | Público | Inicio con categorías y destacados |
+| `/catalog?q=&category=` | GET | Público | Catálogo, búsqueda sin tildes y filtro por categoría |
+| `/product/<id>` | GET | Público | Detalle (404 si no existe o está inactivo) |
+| `/contact` | GET, POST | Público | Formulario de contacto; confirma solo si se guardó |
+| `/register` | GET, POST | Visitante | Registro de clientes (rol siempre cliente) |
+| `/login` | GET, POST | Visitante | Acceso con bloqueo temporal (5 intentos, 15 minutos) |
+| `/logout` | POST | Con sesión | Cerrar sesión |
+| `/account` | GET | Cliente | Datos e historial de pedidos propios |
+| `/account/name` | POST | Cliente | Cambiar nombre |
+| `/account/password` | POST | Cliente | Cambiar contraseña (actual, nueva y confirmación) |
+| `/account/orders/<id>` | GET | Cliente dueño | Detalle de un pedido propio (404 si es de otro) |
+| `/cart` | GET | Cliente | Ver carrito |
+| `/cart/add` | POST | Cliente | Agregar (acumula la cantidad) |
+| `/cart/update` | POST | Cliente | Sumar, restar o fijar la cantidad |
+| `/cart/remove` | POST | Cliente | Eliminar un producto |
+| `/cart/clear` | POST | Cliente | Vaciar el carrito |
+| `/checkout` | GET, POST | Cliente | Finalizar compra (transacción única) |
+| `/order/<id>/confirmation` | GET | Cliente dueño | Confirmación del pedido (404 si es de otro) |
+| `/admin` | GET | Administrador | Resumen del panel |
+| `/admin/products` | GET | Administrador | Inventario, activos e inactivos |
+| `/admin/products/new` | GET, POST | Administrador | Crear producto |
+| `/admin/products/<id>/edit` | GET, POST | Administrador | Editar producto y existencias |
+| `/admin/products/<id>/toggle` | POST | Administrador | Activar o desactivar (nunca borrar) |
+| `/admin/orders` | GET | Administrador | Listado de pedidos |
+| `/admin/orders/<id>` | GET | Administrador | Detalle de un pedido |
+| `/admin/customers` | GET | Administrador | Clientes y su estado |
+| `/admin/customers/<id>/toggle` | POST | Administrador | Activar o desactivar un cliente |
+| `/admin/messages` | GET | Administrador | Mensajes de contacto recibidos |
+
+Un visitante que entra a una ruta de cliente o de administrador es enviado a Ingresar.
+Un usuario con sesión pero sin el rol correcto recibe 403 (acceso denegado).
 
 ## 6. Reglas para todos
 

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{# Detalle de pedido (GET /admin/orders/<id>). Responsable: Josué Abarca Barahona #}
+{% block title %}Pedido {{ order.id | order_number }}{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Pedido {{ order.id | order_number }}</h1>
+  {% set section = 'orders' %}{% include "admin/_nav.html" %}
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="form-card">
+        <h2 class="h5">Datos del pedido</h2>
+        <dl class="mb-0">
+          <dt>Estado</dt><dd>{{ status_label }}</dd>
+          <dt>Fecha</dt><dd>{{ order.created_at }}</dd>
+          <dt>Nombre de entrega</dt><dd>{{ order.customer_name }}</dd>
+          <dt>Correo del pedido</dt><dd>{{ order.email }}</dd>
+          <dt>Teléfono</dt><dd>{{ order.phone }}</dd>
+          <dt>Dirección</dt><dd class="text-break">{{ order.address }}</dd>
+          <dt>Cuenta</dt><dd class="mb-0">{{ order.account_name }} ({{ order.account_email }})</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="col-12 col-lg-7">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <caption class="visually-hidden">Productos del pedido</caption>
+          <thead><tr><th scope="col">Producto</th><th scope="col" class="text-end">Precio</th>
+            <th scope="col" class="text-end">Cant.</th><th scope="col" class="text-end">Subtotal</th></tr></thead>
+          <tbody>
+            {% for i in items %}
+            <tr><th scope="row" class="fw-normal">{{ i.product_name }}</th>
+              <td class="text-end text-nowrap">{{ i.unit_price | colones }}</td>
+              <td class="text-end">{{ i.quantity }}</td>
+              <td class="text-end text-nowrap">{{ i.subtotal | colones }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><th scope="row" colspan="3" class="text-end">Total</th>
+            <td class="text-end text-nowrap fw-bold">{{ order.total | colones }}</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary mt-3">← Volver a pedidos</a>
+</div>
+{% endblock %}

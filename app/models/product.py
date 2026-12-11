@@ -94,8 +94,51 @@ def list_credits():
 
 # ---------------------------------------------------------------------------
 # GESTIÓN ADMINISTRATIVA  (Josué)
-# Completar: create(...), update(...), set_active(product_id, active),
-#            update_stock(product_id, stock), list_all_for_admin()
 # Reglas: precio y existencias enteros >= 0; categoría existente;
-#         no borrar productos: desactivarlos con set_active(id, 0).
+#         no se borran productos: se desactivan con set_active(id, 0).
+# La validación está en el controlador; aquí solo se escribe en SQLite.
 # ---------------------------------------------------------------------------
+def list_all_for_admin():
+    """Todos los productos, activos e inactivos."""
+    return get_db().execute(_SELECT + " ORDER BY p.active DESC, p.id DESC").fetchall()
+
+
+def create(data):
+    """Crea un producto activo (la foto queda con la imagen por defecto). Devuelve su id."""
+    db = get_db()
+    cur = db.execute(
+        """
+        INSERT INTO products (category_id, name, description, price, stock, brand, compatibility)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (data["category_id"], data["name"], data["description"], data["price"],
+         data["stock"], data["brand"], data["compatibility"]),
+    )
+    db.commit()
+    return cur.lastrowid
+
+
+def update(product_id, data):
+    """Actualiza los datos editables. Devuelve False si el producto no existe."""
+    db = get_db()
+    cur = db.execute(
+        """
+        UPDATE products
+        SET category_id = ?, name = ?, description = ?, price = ?, stock = ?,
+            brand = ?, compatibility = ?
+        WHERE id = ?
+        """,
+        (data["category_id"], data["name"], data["description"], data["price"],
+         data["stock"], data["brand"], data["compatibility"], product_id),
+    )
+    db.commit()
+    return cur.rowcount == 1
+
+
+def set_active(product_id, active):
+    """Activa (1) o desactiva (0). Nunca se borra: puede estar en pedidos."""
+    db = get_db()
+    cur = db.execute("UPDATE products SET active = ? WHERE id = ?",
+                     (1 if active else 0, product_id))
+    db.commit()
+    return cur.rowcount == 1

@@ -289,3 +289,13 @@ def test_formulario_sin_token_csrf_se_rechaza(app):
     response = c.post("/cart/add", data={"product_id": 9, "quantity": 1})
     assert response.status_code == 400
     assert "El formulario venció" in response.get_data(as_text=True)
+
+
+def test_archivos_estaticos_no_reescriben_la_cookie_de_sesion(app, client):
+    """Una imagen que termina de cargar tarde no debe borrar el checkout_token."""
+    login_as(client, make_user(app, "ana@ejemplo.com"))
+    resp = client.get("/static/css/styles.css")
+    assert resp.status_code == 200
+    assert "Set-Cookie" not in resp.headers
+    # Una página normal sí renueva la sesión (30 minutos de inactividad)
+    assert "Set-Cookie" in client.get("/").headers

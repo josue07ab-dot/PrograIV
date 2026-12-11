@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{# Pedidos (GET /admin/orders). Responsable: Josué Abarca Barahona #}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Pedidos</h1>
+  {% set section = 'orders' %}{% include "admin/_nav.html" %}
+
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <caption class="visually-hidden">Todos los pedidos</caption>
+      <thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th>
+        <th scope="col" class="text-end">Artículos</th><th scope="col" class="text-end">Total</th>
+        <th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Detalle</span></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <th scope="row">{{ o.id | order_number }}</th>
+          <td>{{ o.customer_name }}<div class="small text-body-secondary">{{ o.email }}</div></td>
+          <td class="text-nowrap">{{ o.created_at }}</td>
+          <td class="text-end">{{ o['items'] }}</td>
+          <td class="text-end text-nowrap">{{ o.total | colones }}</td>
+          <td>{{ status_labels.get(o.status, o.status) }}</td>
+          <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="btn btn-sm btn-outline-primary">Ver detalle</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state"><p class="empty-state-icon" aria-hidden="true">📦</p><p>Todavía no hay pedidos.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

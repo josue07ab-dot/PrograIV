@@ -23,6 +23,7 @@ Responsable: Limberth Arce Orúe (base) · Andrea Córdoba Sevilla (autenticaci�
 import functools
 
 from flask import abort, flash, g, redirect, request, session, url_for
+from flask.sessions import SecureCookieSessionInterface
 
 from .models import user as user_model
 
@@ -66,5 +67,22 @@ def role_required(*roles):
     return decorator
 
 
+class StoreSessionInterface(SecureCookieSessionInterface):
+    """Igual que la sesión normal de Flask, pero las imágenes, CSS y JS no reescriben la cookie.
+
+    Con SESSION_REFRESH_EACH_REQUEST, Flask vuelve a enviar la cookie en TODA respuesta.
+    Si una imagen de la página anterior termina de cargar después de GET /checkout,
+    su respuesta trae la cookie vieja y borra el checkout_token recién creado
+    ("El formulario de compra venció"). Los archivos estáticos nunca cambian la
+    sesión, así que no tienen por qué reescribirla.
+    """
+
+    def should_set_cookie(self, app, session):
+        if request.endpoint == "static":
+            return False
+        return super().should_set_cookie(app, session)
+
+
 def init_app(app):
+    app.session_interface = StoreSessionInterface()
     app.before_request(load_logged_in_user)

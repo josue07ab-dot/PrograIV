@@ -402,3 +402,10 @@ textarea:focus-visible,
      outline-offset: 2px;
      box-shadow: none;
    }
+
+/* ---------- Contacto y panel administrativo (Josué Abarca) ---------- */
+.pre-line { white-space: pre-line; }   /* respeta los saltos de línea de un mensaje sin usar |safe */
+/* Las tablas anchas se desplazan dentro de su contenedor en el celular.
+   Sin position: relative, los textos .visually-hidden de las celdas se ubican
+   respecto a la página y la ensanchan (desplazamiento horizontal de toda la página). */
+.table-responsive { position: relative; }

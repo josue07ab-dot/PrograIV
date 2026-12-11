@@ -1,0 +1,39 @@
+{#
+  Historial de pedidos del cliente (parte de account/overview.html).
+  Recibe: orders (solo los del cliente en sesión), status_labels y status_badges.
+  Cada pedido es una tarjeta (mismo diseño de las líneas del carrito): se ve bien
+  en 390, 820 y 1280 px sin desplazamiento horizontal.
+  Jinja2 escapa automáticamente los textos: no usar |safe con datos de usuarios.
+  Responsable: Bianka Martínez Gamboa
+#}
+{% if not orders %}
+  <div class="empty-state">
+    <p class="empty-state-icon" aria-hidden="true">📦</p>
+    <h3 class="h5">Todavía no tenés pedidos</h3>
+    <p class="mb-4">Cuando finalices una compra, vas a ver aquí su número, su estado y el detalle.</p>
+    <a href="{{ url_for('catalog.catalog') }}" class="btn btn-main">Ir al catálogo</a>
+  </div>
+{% else %}
+  {% for order in orders %}
+  <article class="cart-line" aria-labelledby="order-title-{{ order.id }}">
+    <div class="row g-3 align-items-center">
+      <div class="col-12 col-sm">
+        <h3 class="h6 mb-1" id="order-title-{{ order.id }}">Pedido {{ order.id | order_number }}</h3>
+        <p class="small text-body-secondary mb-0">{{ order.created_at }} · {{ order["items"] or 0 }} artículo(s)</p>
+      </div>
+      <div class="col-6 col-sm-auto">
+        <span class="badge {{ status_badges.get(order.status, 'text-bg-secondary') }}">{{ status_labels.get(order.status, order.status) }}</span>
+      </div>
+      <div class="col-6 col-sm-auto text-end">
+        <span class="small text-body-secondary d-block">Total</span>
+        <span class="line-subtotal">{{ order.total | colones }}</span>
+      </div>
+      <div class="col-12 col-sm-auto">
+        <a href="{{ url_for('account.order_detail', order_id=order.id) }}" class="btn btn-sm btn-main w-100">
+          Ver detalle<span class="visually-hidden"> del pedido {{ order.id | order_number }}</span>
+        </a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+{% endif %}

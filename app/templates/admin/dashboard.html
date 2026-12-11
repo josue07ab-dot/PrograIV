@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# Resumen del panel (GET /admin). Responsable: Josué Abarca Barahona #}
+{% block title %}Panel administrativo{% endblock %}
+{% block content %}
+<div class="admin-panel">
+  <h1 class="section-title">Panel administrativo</h1>
+  {% set section = 'dashboard' %}{% include "admin/_nav.html" %}
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><a class="text-decoration-none" href="{{ url_for('admin.products') }}">
+      <div class="form-card h-100"><p class="h2 mb-0">{{ active_products }}</p><p class="mb-0">Productos activos</p>
+      <p class="small text-body-secondary mb-0">{{ inactive_products }} inactivos</p></div></a></div>
+    <div class="col-6 col-lg-3"><a class="text-decoration-none" href="{{ url_for('admin.orders') }}">
+      <div class="form-card h-100"><p class="h2 mb-0">{{ order_count }}</p><p class="mb-0">Pedidos</p></div></a></div>
+    <div class="col-6 col-lg-3"><a class="text-decoration-none" href="{{ url_for('admin.customers') }}">
+      <div class="form-card h-100"><p class="h2 mb-0">{{ customer_count }}</p><p class="mb-0">Clientes</p>
+      <p class="small text-body-secondary mb-0">{{ inactive_customers }} desactivados</p></div></a></div>
+    <div class="col-6 col-lg-3"><a class="text-decoration-none" href="{{ url_for('admin.messages') }}">
+      <div class="form-card h-100"><p class="h2 mb-0">{{ message_count }}</p><p class="mb-0">Mensajes de contacto</p></div></a></div>
+  </div>
+</div>
+{% endblock %}

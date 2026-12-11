@@ -3,6 +3,8 @@ Pruebas de seguridad de acceso: registro, ingreso, bloqueo, sesión y
 cambio de contraseña. Los usuarios se crean con las rutas reales.
 Responsable: Andrea Córdoba Sevilla
 """
+import time
+
 from app.db import get_db
 
 PASSWORD = "ClaveSegura-12345"          # 17 caracteres
@@ -129,6 +131,22 @@ def test_cierre_de_sesion(app, client):
     register(client)
     login(client)
     assert client.post("/logout").status_code == 302
+    response = client.get("/account")
+    assert response.status_code == 302 and "/login" in response.headers["Location"]
+
+
+def test_sesion_caduca_tras_30_minutos_de_inactividad(app, client, monkeypatch):
+    """La cookie firmada vence en el SERVIDOR: aunque el navegador la reenvíe, ya no sirve."""
+    register(client)
+    login(client)
+    start = time.time()
+
+    # 29 minutos después: la sesión sigue activa y se renueva con esta solicitud
+    monkeypatch.setattr(time, "time", lambda: start + 29 * 60)
+    assert client.get("/account").status_code == 200
+
+    # 31 minutos sin actividad desde la última solicitud: hay que ingresar de nuevo
+    monkeypatch.setattr(time, "time", lambda: start + 29 * 60 + 31 * 60)
     response = client.get("/account")
     assert response.status_code == 302 and "/login" in response.headers["Location"]
 
